@@ -39,6 +39,65 @@
       });
   }
 
+  const adsTagId = "AW-18556937590";
+
+  function ensureAdsTag() {
+    window.dataLayer = window.dataLayer || [];
+    if (typeof window.gtag !== "function") {
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag("js", new Date());
+      window.gtag("config", adsTagId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src =
+        "https://www.googletagmanager.com/gtag/js?id=" + adsTagId;
+      document.head.appendChild(script);
+    }
+  }
+
+  function downloadClick(href) {
+    const url = String(href || "");
+    if (/mac-dmg|\.dmg(\?|#|$)/i.test(url)) {
+      return { platform: "mac", edition: "standard", eventName: "download_mac" };
+    }
+    if (/offline-msi|government-msi|offline-v|MasterKeyGenie-Offline|government-v/i.test(url)) {
+      return {
+        platform: "windows",
+        edition: "offline",
+        eventName: "download_windows",
+      };
+    }
+    if (/windows-msi|\.msi(\?|#|$)/i.test(url)) {
+      return {
+        platform: "windows",
+        edition: "standard",
+        eventName: "download_windows",
+      };
+    }
+    return null;
+  }
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest("a");
+      if (!link) return;
+      const info = downloadClick(link.getAttribute("href") || link.href);
+      if (!info) return;
+      ensureAdsTag();
+      window.gtag("event", info.eventName, {
+        send_to: adsTagId,
+        platform: info.platform,
+        edition: info.edition,
+      });
+    },
+    true,
+  );
+
   const header = document.querySelector(".site-header");
   const toggle = document.querySelector(".nav-toggle");
   const links = document.querySelector(".nav-links");
