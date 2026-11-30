@@ -40,6 +40,10 @@
   }
 
   const adsTagId = "AW-18556937590";
+  const conversionSendTo = {
+    download_windows: "AW-18556937590/uPEACML5icIdEPbK0ZBF",
+    download_mac: "AW-18556937590/kazjCMX5icIdEPbK0ZBF",
+  };
 
   function ensureAdsTag() {
     window.dataLayer = window.dataLayer || [];
@@ -88,12 +92,37 @@
       if (!link) return;
       const info = downloadClick(link.getAttribute("href") || link.href);
       if (!info) return;
+      const sendTo = conversionSendTo[info.eventName];
+      if (!sendTo) return;
+
+      const href = link.href;
+      const openInNewTab =
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0 ||
+        link.target === "_blank";
+
       ensureAdsTag();
-      window.gtag("event", info.eventName, {
-        send_to: adsTagId,
-        platform: info.platform,
-        edition: info.edition,
+
+      if (openInNewTab || !href) {
+        window.gtag("event", "conversion", { send_to: sendTo });
+        return;
+      }
+
+      event.preventDefault();
+      let followed = false;
+      const go = () => {
+        if (followed) return;
+        followed = true;
+        window.location.href = href;
+      };
+      window.gtag("event", "conversion", {
+        send_to: sendTo,
+        event_callback: go,
       });
+      window.setTimeout(go, 1000);
     },
     true,
   );
