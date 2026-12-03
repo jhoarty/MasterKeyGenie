@@ -24,6 +24,15 @@
         a.href = offlineInstaller;
       });
   }
+  if (store.offlineMacDmg) {
+    document
+      .querySelectorAll(
+        'a[href="#offline-mac-dmg"], a[href="offline.html#offline-mac-dmg"]',
+      )
+      .forEach((a) => {
+        a.href = store.offlineMacDmg;
+      });
+  }
   if (store.windowsMsi) {
     document
       .querySelectorAll('a[href="#windows-msi"], a[href="index.html#windows-msi"]')
@@ -59,15 +68,16 @@
 
   function downloadClick(href) {
     const url = String(href || "");
+    if (/offline-msi|offline-mac|government-msi|offline-v|MasterKeyGenie-Offline|government-v/i.test(url)) {
+      const mac = /\.dmg(\?|#|$)|offline-mac/i.test(url);
+      return {
+        platform: mac ? "mac" : "windows",
+        edition: "offline",
+        eventName: mac ? "download_mac" : "download_windows",
+      };
+    }
     if (/mac-dmg|\.dmg(\?|#|$)/i.test(url)) {
       return { platform: "mac", edition: "standard", eventName: "download_mac" };
-    }
-    if (/offline-msi|government-msi|offline-v|MasterKeyGenie-Offline|government-v/i.test(url)) {
-      return {
-        platform: "windows",
-        edition: "offline",
-        eventName: "download_windows",
-      };
     }
     if (/windows-msi|\.msi(\?|#|$)/i.test(url)) {
       return {

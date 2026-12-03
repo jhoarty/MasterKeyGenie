@@ -7,6 +7,8 @@ window.MKG_LINKS = {
     "https://github.com/jhoarty/MasterKeyGenie/releases/download/v0.1.45/MasterKeyGenie-0.1.45-x64.msi",
   offlineMsi:
     "https://github.com/jhoarty/MasterKeyGenie/releases/download/offline-v0.1.45/MasterKeyGenie-Offline-0.1.45-x64.msi",
+  offlineMacDmg:
+    "https://github.com/jhoarty/MasterKeyGenie/releases/download/v0.1.45/MasterKeyGenie-Offline-0.1.45-universal.dmg",
   /*
    * Same GitHub Release host as the Windows installer. The signed disk image
    * is not in this repo.
